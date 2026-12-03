@@ -14,7 +14,7 @@ next-env.d.ts
 .env.*
 Dockerfile
 Dockerfile.*
-docker-compose*.yml
+docker
 .dockerignore
 README.md
 npm-debug.log*
