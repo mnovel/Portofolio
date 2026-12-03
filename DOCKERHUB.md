@@ -50,7 +50,7 @@ services:
 - **Arsitektur:** `linux/amd64`, `linux/arm64` (single manifest list).
 - **User:** non-root `nextjs` (UID/GID 1001).
 - **Filesystem:** aman dijalankan dengan `read_only: true`; gunakan `tmpfs` untuk `/tmp`.
-- **Ukuran:** ± 200 MB terkompresi (base Alpine + output standalone).
+- **Ukuran pull:** ± 98 MB per arsitektur (base Alpine + output standalone).
 - **Tanpa secret/environment wajib** — seluruh halaman di-prerender saat build; tidak butuh database atau API key.
 
 ## Sumber
