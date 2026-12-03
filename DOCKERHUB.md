@@ -57,7 +57,4 @@ services:
 
 Kode sumber, panduan build, dan alur deploy: <https://github.com/mnovel/Portofolio>
 
-```bash
-docker buildx build --platform linux/amd64,linux/arm64 \
-  -t mnovel78/portofolio:latest --push .
-```
+Image ini di-build otomatis oleh GitHub Actions (`.github/workflows/docker-publish.yml`) pada setiap push ke branch `main` — build multi-arch `linux/amd64` + `linux/arm64` langsung di-push ke Docker Hub.

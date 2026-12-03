@@ -77,7 +77,18 @@ Field dibaca oleh `src/lib/mdx.ts`; nama file menjadi `slug` pada URL (`/blog/<s
 
 Build Node.js dijalankan **di dalam Docker** (tidak perlu `.next` lokal). Tahap `deps` menjalankan `npm ci`, `builder` menjalankan `npm run build`, dan `runner` hanya membawa `public`, `.next/standalone`, serta `.next/static` di atas `node:22-alpine` dengan user non-root `nextjs`.
 
-### Build & push ke Docker Hub
+### Otomatis via GitHub Actions
+
+Workflow `.github/workflows/docker-publish.yml` membangun image multi-arch (`linux/amd64,linux/arm64`) dan push ke Docker Hub setiap ada push ke `main` (bisa juga dijalankan manual lewat *Run workflow*). Tag yang dihasilkan: `latest`, `<git-sha>` singkat, dan `main`.
+
+Butuh dua repository secret di GitHub (**Settings → Secrets and variables → Actions**):
+
+| Secret | Isi |
+| --- | --- |
+| `DOCKERHUB_USERNAME` | `mnovel78` |
+| `DOCKERHUB_TOKEN` | Docker Hub personal access token dengan akses read/write |
+
+### Build & push manual (opsional)
 
 Server rumah (`homeserver`) berarsitektur **arm64**, sedangkan mesin pengembangan umumnya amd64 — karena itu image dibangun multi-arch dan langsung di-push:
 
@@ -117,7 +128,7 @@ Konfigurasi runtime container:
 ### Alur singkat
 
 ```
-lokal:  docker buildx build --platform linux/amd64,linux/arm64 --push
+push ke main → GitHub Actions: buildx multi-arch + push ke Docker Hub
 Docker Hub: mnovel78/portofolio:latest  (manifest amd64 + arm64)
 server: docker compose pull && docker compose up -d
 ```
