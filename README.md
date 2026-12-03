@@ -111,10 +111,11 @@ docker buildx imagetools inspect mnovel78/portofolio:latest
 Di `/var/www/html/porto` (server `rootkit@192.168.100.205`):
 
 ```bash
-git pull                 # hanya untuk perubahan docker-compose.yml / konfigurasi
 docker compose pull
 docker compose up -d
 ```
+
+Folder server tidak menyimpan source maupun `.git` — hanya `docker-compose.yml`. Kalau file itu berubah, salin ulang file tersebut; image tetap diambil dari Docker Hub.
 
 `docker-compose.yml` tidak membangun image dari source; ia menarik `mnovel78/portofolio:latest` (bisa dioverride lewat variabel `IMAGE`, misal `IMAGE=mnovel78/portofolio:8867642`).
 
