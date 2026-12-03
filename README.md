@@ -65,7 +65,7 @@ src/data/              # portfolio.ts, projects.ts (data profil & proyek)
 src/lib/               # mdx.ts (loader konten), utils.ts
 .github/workflows/     # docker-publish.yml (build multi-arch + push ke Docker Hub)
 Dockerfile             # multi-stage: deps → builder → runner
-docker-compose.yml     # runtime: pull image dari Docker Hub
+docker/docker-compose.yml  # runtime: pull image dari Docker Hub
 .dockerignore          # konteks build bersih (tanpa node_modules, .next, .git)
 ```
 
@@ -113,11 +113,11 @@ docker run -d --name novel-portfolio --restart unless-stopped \
   mnovel78/portofolio:latest
 ```
 
-Atau dengan `docker-compose.yml` yang ada di repo:
+Atau dengan compose file di `docker/`:
 
 ```bash
-docker compose pull
-docker compose up -d
+docker compose -f docker/docker-compose.yml pull
+docker compose -f docker/docker-compose.yml up -d
 ```
 
 Container hanya listen di `127.0.0.1:3000`; taruh di belakang reverse proxy (Nginx, Caddy, Traefik) bila perlu diakses publik. Detail image (tag, variabel, ukuran) ada di [Docker Hub](https://hub.docker.com/r/mnovel78/portofolio) dan [`DOCKERHUB.md`](DOCKERHUB.md).
@@ -163,7 +163,7 @@ push ke main → GitHub Actions (build multi-arch) → Docker Hub
 
 ## Hardening container
 
-`docker-compose.yml` sudah memakai konfigurasi minimal-privilege:
+`docker/docker-compose.yml` sudah memakai konfigurasi minimal-privilege:
 
 | Setting | Nilai | Efek |
 | --- | --- | --- |

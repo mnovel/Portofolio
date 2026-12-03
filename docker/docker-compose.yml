@@ -1,3 +1,5 @@
+name: porto
+
 services:
   novel-portfolio:
     image: ${IMAGE:-mnovel78/portofolio:latest}
