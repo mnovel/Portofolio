@@ -1,59 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio — Muhammad Novel
 
-## Getting Started
+Website portofolio dan basis pengetahuan keamanan siber milik **Muhammad Novel** — Security Engineer, Penetration Tester & Security Analyst.
+Dibangun dengan **Next.js 16 (App Router)**, **Tailwind CSS v4**, dan **MDX**, lalu di-*ship* sebagai image Docker (build multi-stage) yang dipublikasikan ke Docker Hub.
 
-First, run the development server:
+- 🌐 Live: <https://novelwardah.com>
+- 🐳 Image: `mnovel78/portofolio:latest`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Fitur
+
+- **Landing page** dengan ringkasan profil, domain keahlian, studi kasus unggulan, dan kanal kontak.
+- **About** — pendidikan, pengalaman kerja (RSUD dr. R. Soedarsono Kota Pasuruan, CSIRT UMM), dan kepemimpinan organisasi.
+- **Projects** — implementasi nyata di infrastruktur IT rumah sakit (SIMRS), SIEM/IDS, dan keamanan aplikasi web.
+- **Certifications** — galeri sertifikasi (EC-Council CND/ECIH, Cisco CCNA/CyberOps, Oracle Academy, Google Cloud, Dicoding).
+- **Blog**, **CTF Writeups**, **Resources** — artikel MDX yang di-render dari folder `content/`.
+- **SEO & PWA** — metadata, sitemap, robots, `llms.txt`, `manifest.webmanifest`, ikon, redirect email-protection.
+- **Security headers** — HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (lihat `next.config.ts`).
+
+## Stack
+
+| Bagian | Teknologi |
+| --- | --- |
+| Framework | Next.js 16.4 (App Router, Turbopack, `output: 'standalone'`) |
+| UI | React 19, Tailwind CSS v4, lucide-react |
+| Konten | MDX (`next-mdx-remote` + `gray-matter`) |
+| Bahasa | TypeScript 5 |
+| Runtime | Node.js 22 Alpine (container non-root) |
+| Distribusi | Docker multi-stage → Docker Hub → `docker compose pull` di server |
+
+## Struktur proyek
+
+```
+content/               # artikel: blog/, ctf-writeups/, resources/ (MDX + frontmatter)
+public/                # aset statis, ikon, llms.txt, profile.json
+src/app/               # route App Router (page.tsx, layout.tsx, sitemap.ts, robots.ts, manifest.ts)
+src/components/        # layout/, sections/, ui/, certificates/, resources/
+src/data/              # portfolio.ts, projects.ts (data profil & proyek)
+src/lib/               # mdx.ts (loader konten), utils.ts
+Dockerfile             # multi-stage: deps → builder → runner
+docker-compose.yml     # runtime server: pull image dari Docker Hub
+.dockerignore          # konteks build bersih (tanpa node_modules, .next, .git)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menjalankan lokal
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Deploy via Docker Hub
-
-Build Node.js sekarang dilakukan **di dalam Docker** (multi-stage: `deps` → `builder` → `runner`),
-lalu image dipublikasikan ke Docker Hub dan server hanya melakukan `pull`.
-
-Di mesin lokal:
+Butuh Node.js 22+.
 
 ```bash
-docker build -t mnovel78/portofolio:latest .
-docker push mnovel78/portofolio:latest
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # build produksi (standalone)
+npm run start    # jalankan hasil build
+npm run lint     # ESLint
 ```
 
-Di server (`rootkit@192.168.100.205`, folder `/var/www/html/porto`):
+## Menulis konten
+
+Tambahkan file `.mdx` di salah satu folder `content/`:
+
+```mdx
+---
+title: "Judul Artikel"
+date: "2026-12-03"
+summary: "Ringkasan singkat yang tampil di kartu daftar artikel."
+tags: ["IncidentResponse", "BlueTeam"]
+category: "Blue Team & IR"        # khusus resources
+difficulty: "Medium"              # khusus ctf-writeups: Easy | Medium | Hard | Insane
+platform: "TryHackMe"             # khusus ctf-writeups
+---
+
+Isi artikel (Markdown/MDX).
+```
+
+Field dibaca oleh `src/lib/mdx.ts`; nama file menjadi `slug` pada URL (`/blog/<slug>`, `/ctf-writeups/<slug>`, `/resources/<slug>`).
+
+## Docker
+
+Build Node.js dijalankan **di dalam Docker** (tidak perlu `.next` lokal). Tahap `deps` menjalankan `npm ci`, `builder` menjalankan `npm run build`, dan `runner` hanya membawa `public`, `.next/standalone`, serta `.next/static` di atas `node:22-alpine` dengan user non-root `nextjs`.
+
+### Build & push ke Docker Hub
+
+Server rumah (`homeserver`) berarsitektur **arm64**, sedangkan mesin pengembangan umumnya amd64 — karena itu image dibangun multi-arch dan langsung di-push:
 
 ```bash
-git pull
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t mnovel78/portofolio:latest \
+  -t mnovel78/portofolio:$(git rev-parse --short HEAD) \
+  --push .
+```
+
+Cek manifest multi-arch:
+
+```bash
+docker buildx imagetools inspect mnovel78/portofolio:latest
+```
+
+### Deploy di server
+
+Di `/var/www/html/porto` (server `rootkit@192.168.100.205`):
+
+```bash
+git pull                 # hanya untuk perubahan docker-compose.yml / konfigurasi
 docker compose pull
 docker compose up -d
 ```
 
-`docker-compose.yml` sekarang hanya menarik image `mnovel78/portofolio:latest`
-(bisa dioverride lewat variabel `IMAGE`), tidak lagi build dari source di server.
+`docker-compose.yml` tidak membangun image dari source; ia menarik `mnovel78/portofolio:latest` (bisa dioverride lewat variabel `IMAGE`, misal `IMAGE=mnovel78/portofolio:8867642`).
+
+Konfigurasi runtime container:
+
+- Publish hanya ke loopback: `127.0.0.1:3000` (reverse proxy di host yang meneruskan trafik publik).
+- `read_only: true` + `tmpfs /tmp`.
+- `cap_drop: ALL`, `no-new-privileges:true`, user non-root.
+- `restart: unless-stopped`, `NODE_ENV=production`.
+
+### Alur singkat
+
+```
+lokal:  docker buildx build --platform linux/amd64,linux/arm64 --push
+Docker Hub: mnovel78/portofolio:latest  (manifest amd64 + arm64)
+server: docker compose pull && docker compose up -d
+```
+
+## Catatan
+
+- Artefak build (`.next/`, `node_modules/`, `*.tsbuildinfo`) tidak lagi di-commit; semuanya dibuat ulang oleh Docker.
+- Konten, teks, dan data profil adalah milik pribadi pemilik repo.

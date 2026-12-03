@@ -13,10 +13,8 @@
 # testing
 /coverage
 
-# next.js (abaikan semua isi .next KECUALI hasil build standalone & static)
-/.next/*
-!/.next/standalone/
-!/.next/static/
+# next.js build output (dibuat ulang oleh next build / Docker)
+/.next/
 /out/
 
 # production
