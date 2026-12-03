@@ -33,17 +33,29 @@
     color: var(--color-cyber-text);
     font-family: var(--font-sans);
     overflow-x: hidden;
+
+    scrollbar-color: var(--color-cyber-cyan) var(--color-cyber-dark);
+    scrollbar-width: thin;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0a0e17;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #00f0ff;
-    border-radius: 10px;
+  @supports not (scrollbar-color: auto) {
+    body {
+      scrollbar-width: auto;
+    }
+
+    body::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    body::-webkit-scrollbar-track {
+      background: var(--color-cyber-dark);
+    }
+
+    body::-webkit-scrollbar-thumb {
+      background: var(--color-cyber-cyan);
+      border-radius: 10px;
+    }
   }
 }
 
