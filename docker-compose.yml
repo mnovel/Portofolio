@@ -1,8 +1,7 @@
 services:
   novel-portfolio:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${IMAGE:-mnovel78/portofolio:latest}
+    pull_policy: always
     container_name: novel-portfolio
     restart: unless-stopped
     ports:

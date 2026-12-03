@@ -34,3 +34,26 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Deploy via Docker Hub
+
+Build Node.js sekarang dilakukan **di dalam Docker** (multi-stage: `deps` → `builder` → `runner`),
+lalu image dipublikasikan ke Docker Hub dan server hanya melakukan `pull`.
+
+Di mesin lokal:
+
+```bash
+docker build -t mnovel78/portofolio:latest .
+docker push mnovel78/portofolio:latest
+```
+
+Di server (`rootkit@192.168.100.205`, folder `/var/www/html/porto`):
+
+```bash
+git pull
+docker compose pull
+docker compose up -d
+```
+
+`docker-compose.yml` sekarang hanya menarik image `mnovel78/portofolio:latest`
+(bisa dioverride lewat variabel `IMAGE`), tidak lagi build dari source di server.
